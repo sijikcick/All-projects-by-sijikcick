@@ -7,11 +7,13 @@ import (
 	"monkey/lexer"
 	//"monkey/token"
 	"monkey/parser"
+	"monkey/evaluator"
 )
 
 const PROMPT = ">> "
 func Start(in io.Reader, out io.Writer) {
 	scanner := bufio.NewScanner(in)
+	
 	for {
 		fmt.Printf(PROMPT)
 		scanned := scanner.Scan()
@@ -28,8 +30,11 @@ func Start(in io.Reader, out io.Writer) {
 			printParserErrors(out, p.Errors())
 			continue
 		}
-		io.WriteString(out, program.String())
-		io.WriteString(out, "\n")
+		evaluated := evaluator.Eval(program)
+		if evaluated != nil {
+			io.WriteString(out, evaluated.Inspect())
+			io.WriteString(out, "\n")
+		}
 	}
 }
 
